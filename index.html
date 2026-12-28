@@ -25,9 +25,9 @@
    scale, one icon style (stroke 2px), one font (Inter).
    ===================================================================== */
 :root{
-  --ink:#0e0e10; --ink-2:#17171a; --ink-3:#26262b;
-  --orange:#ff8a00; --orange-2:#ffa329; --orange-deep:#d96f00; --orange-soft:#fff1df;
-  --bg:#f2f2ef; --card:#ffffff; --line:#e7e6e1; --field:#f7f7f4; --muted:#6b6b72;
+  --ink:#0a1220; --ink-2:#14203a; --ink-3:#1e2a44;
+  --orange:#c9a961; --orange-2:#ddb878; --orange-deep:#a8863e; --orange-soft:#f4ecd9;
+  --bg:#f6f4ef; --card:#ffffff; --line:#e6e0d2; --field:#faf8f3; --muted:#6b6b72;
   --ok:#1f7a45; --ok-bg:#e8f6ed; --warn:#7a5b00; --warn-bg:#fff5d9; --err:#9b2316; --err-bg:#fdebe8; --red:#c0392b;
   --r-sm:12px; --r-md:16px; --r-lg:22px;
   --sh-1:0 1px 2px rgba(14,14,16,.05),0 8px 24px rgba(14,14,16,.06);
@@ -1486,6 +1486,19 @@ function payBlock(r){
   if (r.status === 'completed') h += `<button class="btn alt sm" data-live-close="${id}">${t('close')}</button>`;
   return h;
 }
+async function doSos(rideId){
+  let lat = null, lng = null;
+  try {
+    const pos = await new Promise((ok, bad) => navigator.geolocation.getCurrentPosition(ok, bad, { timeout: 5000 }));
+    lat = pos.coords.latitude; lng = pos.coords.longitude;
+  } catch (e) {}
+  const { error } = await sb.rpc('ebz_sos', { p_ride_id: String(rideId), p_message: 'SOS', p_lat: lat, p_lng: lng });
+  if (error) { alert('SOS error: ' + error.message); return; }
+  const map = lat ? ('https://maps.google.com/?q=' + lat + ',' + lng) : '';
+  const msg = 'SOS \u2014 DFM Africa Mobility\nRide: ' + rideId + (map ? '\n' + map : '');
+  window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+}
+
 function renderLive(r, d){
   const card = $('liveCard');
   if (!r) { card.classList.add('hide'); return; }
@@ -1516,7 +1529,8 @@ function renderLive(r, d){
   }
   if (who && d && d._info) who += `<div class="muted" style="margin:2px 0 6px">${ratingLine(d._info)}</div>`;
   $('liveInfo').innerHTML = `<div class="live-line">${esc(line)}</div>${who}
-    <div class="sw" style="margin-top:8px"><span>${t(r.status === 'completed' ? 'finalFare' : 'liveFare')}</span><span class="fare">${money(finalFare(r))}</span></div>`;
+    <div class="sw" style="margin-top:8px"><span>${t(r.status === 'completed' ? 'finalFare' : 'liveFare')}</span><span class="fare">${money(finalFare(r))}</span></div>
+    <div style="margin-top:10px"><button class="btn red sm" type="button" data-sos="${esc(r.id)}">🆘 SOS</button></div>`;
 
   renderLiveExtra(r, d);
   const m = mkMap('mapLive');
@@ -1532,6 +1546,7 @@ function renderLive(r, d){
     else { flash('liveMsg', t('referenceSent'), 'ok'); loadCustomer(); }
   });
   document.querySelectorAll('[data-live-close]').forEach(b => b.onclick = () => { LIVE.dismissed[b.dataset.liveClose] = true; flash('liveMsg', ''); loadCustomer(); });
+  document.querySelectorAll('[data-sos]').forEach(b => b.onclick = () => doSos(b.dataset.sos));
 }
 
 /* ============ DRIVER ============ */
