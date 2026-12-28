@@ -1106,6 +1106,7 @@ async function start(){
   const { data:{ session } } = await sb.auth.getSession();
   if (!session) return show('vAuth');
   me.user = session.user;
+  await loadPay();
   const md = me.user.user_metadata || {};
   const pr = await sb.from('profiles').select('*').eq('id', me.user.id).maybeSingle();
   me.profile = pr.data || null;
@@ -1265,18 +1266,28 @@ function updateMethodInfo(){
 }
 /* The payment cards drive the hidden <select>, so the rest of the code keeps reading $('paymentMethod').value. */
 function syncPay(){
-  const moovButton = document.querySelector('#payPick [data-pay="moov_money"]');
-  const moovReady = !!String(MOOV_NUMBER || '').trim();
-  if (moovButton) {
-    moovButton.disabled = !moovReady;
-    moovButton.title = moovReady ? '' : t('moovUnavailable');
-    moovButton.setAttribute('aria-label', moovReady ? 'Moov Money' : 'Moov Money — ' + t('moovUnavailable'));
+  document.querySelectorAll('#payPick button').forEach(b => {
+    const pr = b.dataset.pay;
+    const ok = pr === 'cash' || !!PAY[pr];
+    b.classList.toggle('hide', !ok);
+    b.disabled = !ok;
+  });
+  const sel = $('paymentMethod');
+  if (sel) {
+    [...sel.options].forEach(o => {
+      const ok = o.value === 'cash' || !!PAY[o.value];
+      o.hidden = !ok; o.disabled = !ok;
+    });
+    if (sel.value !== 'cash' && !PAY[sel.value]) sel.value = 'cash';
   }
   const moovNote = $('moovNote');
-  if (moovNote) moovNote.classList.toggle('hide', moovReady);
-  if ($('paymentMethod').value === 'moov_money' && !moovReady) $('paymentMethod').value = 'cash';
-  const v = $('paymentMethod').value;
-  document.querySelectorAll('#payPick button').forEach(b => { const on = b.dataset.pay === v; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
+  if (moovNote) moovNote.classList.add('hide');
+  const v = sel ? sel.value : 'cash';
+  document.querySelectorAll('#payPick button').forEach(b => {
+    const on = b.dataset.pay === v;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-checked', on ? 'true' : 'false');
+  });
   updateMethodInfo();
 }
 document.querySelectorAll('#payPick button').forEach(b => b.onclick = () => { if (b.disabled) return; $('paymentMethod').value = b.dataset.pay; syncPay(); });
