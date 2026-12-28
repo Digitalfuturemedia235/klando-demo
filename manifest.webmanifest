@@ -1,7 +1,7 @@
 {
   "name": "DFM Africa Mobility",
   "short_name": "DFM Mobility",
-  "description": "Commandez votre moto-taxi \u00e0 N'Djam\u00e9na. Moving People. Connecting Opportunities.",
+  "description": "Commandez votre moto-taxi à N'Djaména. Moving People. Connecting Opportunities.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
@@ -28,5 +28,9 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "id": "./",
+  "display_override": [
+    "standalone"
   ]
 }
