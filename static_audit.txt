@@ -1,0 +1,57 @@
+== duplicate ids: 1 ['installBtn']
+== duplicate function names: none
+== never-referenced functions: 1 ['boot']
+== template interpolations: 357 | review: 61
+   ${...} '⭐'.repeat(c.rating)
+   ${...} F_CLASS[s] || ''
+   ${...} PIN[k]
+   ${...} RATE.stars === n
+   ${...} SOCIAL_LABEL[k]
+   ${...} actions||''
+   ${...} acts
+   ${...} badgeHtml(i.badge)
+   ${...} badgeHtml(m.badge)
+   ${...} badgeHtml(x.badge)
+   ${...} c
+   ${...} c.status === 'open' ? 'pending' : 'completed'
+   ${...} d.id
+   ${...} d.service_type==='vehicle'?'🚗 '+t('serviceVehicle'):'🏍️ '+t('serviceMoto')
+   ${...} extraLines(r)
+   ${...} fpill(o.status)
+   ${...} fpill(x.status)
+   ${...} i
+   ${...} i < idx ? 'done' : i === idx ? 'cur' : ''
+   ${...} i < idx ? ic('check') : i + 1
+   ${...} id
+   ${...} kind||'err'
+   ${...} me.user.id
+   ${...} method
+   ${...} n
+   ${...} n <= RATE.stars ? 'on' : ''
+   ${...} new Date(c.created_at).toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-GB')
+   ${...} new Date(r.created_at).toLocaleString(lang==='fr'?'fr-FR':'en-GB')
+   ${...} o.id
+   ${...} paymentLabel(r)
+   ${...} pct(x.cancel_rate)
+   ${...} phone
+   ${...} r
+   ${...} r.driver_id
+   ${...} r.kind==='delivery'?'📦 ':''
+   ${...} r.max.toLocaleString('fr-FR')
+   ${...} r.min.toLocaleString('fr-FR')
+   ${...} r.package_size ? ' · ' + esc(t('size_' + r.package_size)) : ''
+   ${...} r.payment_reference ? ' · '+t('reference')+': '+esc(r.payment_reference) : ''
+   ${...} r.service_type==='vehicle'?'🚗 '+t('serviceVehicle'):'🏍️ '+t('serviceMoto')
+== heroLabel occurrences: 2
+== dict candidates: ['I18N']
+== inputs without label: 3 ['rateComplaint', 'pinInput', '<select>']
+== img without alt: 0 / 5
+== inline on* attrs: 3
+== 'E&Bz': 0
+== 'E&amp;Bz': 0
+== 'ebz-': 2
+== 'klando': 13
+== 'Klando': 0
+== CSP meta: False | viewport-fit: True
+== html lang: fr
+== size bytes: 185436

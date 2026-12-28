@@ -2,6 +2,10 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mhtzbdopqfibdpowxyxm.supabase.co wss://mhtzbdopqfibdpowxyxm.supabase.co; frame-ancestors 'none'; base-uri 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="format-detection" content="telephone=no">
+<meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="DFM Africa Mobility – Réservez une moto ou une voiture et commandez vos repas en livraison à N’Djaména. Moving People. Connecting Opportunities.">
 <meta name="theme-color" content="#0e0e10">
@@ -17,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
 <style>
 /* =====================================================================
    DFM AFRICA MOBILITY — design system
@@ -341,6 +345,24 @@ button.btn.ghost2{background:#fff;color:var(--ink);border:1px solid var(--line);
 .qrow.tot{border-top:1px solid var(--line);margin-top:6px;padding-top:10px;font-weight:800;font-size:15px}
 .qbox{margin:14px 0 4px;padding:12px 16px;border-radius:var(--r-md);background:var(--field);border:1px solid var(--line)}
 .subtitle{margin:18px 0 6px;font-size:15px;font-weight:800}
+</style>
+<style id="dfm-quality">
+:root{color-scheme:light}
+:focus-visible{outline:3px solid var(--orange,#c9a961);outline-offset:2px}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip-link{position:fixed;left:-9999px;top:10px;z-index:100005;background:#0a1220;color:#fff;padding:10px 14px;border-radius:8px;font:14px/1.4 -apple-system,system-ui,sans-serif}
+.skip-link:focus{left:10px}
+button,.btn,.paypick button,a.call{min-height:44px;touch-action:manipulation}
+.paypick button{min-width:44px}
+@media (max-width:640px){input,select,textarea{font-size:16px}}
+.fare{font-variant-numeric:tabular-nums}
+.btn:active,.paypick button:active,.hbtn:active{transform:scale(.97)}
+#dfmTopbar{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#c9a961,#ddb878);z-index:100001;opacity:0;transition:width .25s ease,opacity .3s ease;pointer-events:none}
+#dfmTopbar.on{opacity:1}
+html{scroll-behavior:smooth}
+::selection{background:#c9a961;color:#0a1220}
+body{padding-bottom:env(safe-area-inset-bottom)}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -2399,6 +2421,138 @@ document.addEventListener('click', async e => {
     if(el){ try{ el.click(); }catch(e){} clearInterval(t); }
     if(n>40) clearInterval(t);
   },300);
+})();
+</script>
+<div id="dfmTopbar" aria-hidden="true"></div>
+<a class="skip-link" href="#dfmContent" onclick="(function(e){e.preventDefault();var m=document.querySelector('main,#vCust:not(.hide),#vDrv:not(.hide),#vAdm:not(.hide)');if(m){m.setAttribute('tabindex','-1');m.focus();}})(event)">Aller au contenu</a>
+<script id="dfm-quality-js">
+(function(){
+  function safe(fn){ try{ fn(); }catch(e){ try{ console.warn('[dfm-q]', e); }catch(_){} } }
+
+  safe(function(){
+    if (typeof applyLang === 'function'){
+      var a = applyLang;
+      applyLang = function(){
+        a.apply(this, arguments);
+        try { document.documentElement.lang = (typeof t === 'function' && t('shareTrip') === 'Share my trip') ? 'en' : 'fr'; } catch(e){}
+      };
+    }
+  });
+
+  safe(function(){
+    if (typeof refresh === 'function'){
+      var r = refresh;
+      refresh = async function(){
+        var bar = document.getElementById('dfmTopbar'), sh = null;
+        if (bar) sh = setTimeout(function(){ bar.classList.add('on'); bar.style.width = '35%'; }, 250);
+        try { return await r.apply(this, arguments); }
+        finally {
+          if (bar){ clearTimeout(sh); bar.style.width = '100%'; setTimeout(function(){ bar.classList.remove('on'); bar.style.width = '0'; }, 200); }
+        }
+      };
+    }
+  });
+
+  safe(function(){
+    ['custMsg','drvMsg','liveMsg','globalMsg','acctMsg','admMsg','authMsg','offerMsg','cancelMsg'].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el && !el.getAttribute('aria-live')){ el.setAttribute('aria-live','polite'); if (!el.getAttribute('role')) el.setAttribute('role','status'); }
+    });
+  });
+
+  safe(function(){
+    document.addEventListener('keydown', function(e){
+      if (e.key !== 'Escape') return;
+      var m = document.getElementById('cancelModal');
+      if (m && !m.classList.contains('hide')){ var c = document.getElementById('cancelClose'); if (c) c.click(); }
+    });
+  });
+
+  function labelButtons(){
+    safe(function(){
+      document.querySelectorAll('button').forEach(function(b){
+        if (b.getAttribute('aria-label')) return;
+        if ((b.textContent || '').trim()) return;
+        var t2 = b.getAttribute('title'); if (t2){ b.setAttribute('aria-label', t2); return; }
+        var pay = b.getAttribute('data-pay'); if (pay){ b.setAttribute('aria-label', pay.replace(/_/g,' ')); return; }
+        var use = b.querySelector('use'); if (use){ var h = use.getAttribute('href') || use.getAttribute('xlink:href') || ''; var nm = h.replace('#i-','').replace(/-/g,' '); if (nm) b.setAttribute('aria-label', nm); }
+      });
+      document.querySelectorAll('img').forEach(function(im){ if (!im.getAttribute('loading')){ im.setAttribute('loading','lazy'); im.setAttribute('decoding','async'); } });
+    });
+  }
+  labelButtons();
+  safe(function(){
+    var mo = new MutationObserver(function(){ labelButtons(); });
+    mo.observe(document.body, { childList: true, subtree: true });
+  });
+
+  safe(function(){
+    document.querySelectorAll('input').forEach(function(inp){
+      var idn = (inp.id || '') + ' ' + (inp.name || '') + ' ' + (inp.type || '');
+      if (/email/i.test(idn) && !inp.getAttribute('autocomplete')) inp.setAttribute('autocomplete','email');
+      if (/(phone|tel|whatsapp)/i.test(idn) && !inp.getAttribute('inputmode')) inp.setAttribute('inputmode','tel');
+      if (/ref/i.test(inp.id || '')) inp.setAttribute('autocapitalize','characters');
+    });
+  });
+
+  var ERRKEY = 'dfmErrRing', lastSend = 0;
+  function ring(err){
+    try {
+      var msg = String((err && err.message) || err).slice(0, 300);
+      var a = JSON.parse(localStorage.getItem(ERRKEY) || '[]');
+      a.push({ t: Date.now(), m: msg }); while (a.length > 20) a.shift();
+      localStorage.setItem(ERRKEY, JSON.stringify(a));
+      var now = Date.now();
+      if (now - lastSend > 30000 && typeof sb !== 'undefined' && navigator.onLine){
+        lastSend = now;
+        try { sb.from('client_errors').insert({ page: location.pathname, message: msg, detail: { ua: navigator.userAgent.slice(0,120) } }); } catch(e){}
+      }
+    } catch(e){}
+  }
+  window.addEventListener('error', function(e){ ring(e.error || e.message); });
+  window.addEventListener('unhandledrejection', function(e){ ring(e.reason); });
+
+  safe(function(){
+    window.dfmToast = function(msg){
+      var el = document.getElementById('dfmToast');
+      if (!el){
+        el = document.createElement('div'); el.id = 'dfmToast';
+        el.setAttribute('role','status'); el.setAttribute('aria-live','polite');
+        el.style.cssText = 'position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:100002;background:#0a1220;color:#e8edf5;border:1px solid #c9a961;border-radius:10px;padding:10px 16px;font:14px/1.4 -apple-system,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:86vw;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none';
+        document.body.appendChild(el);
+      }
+      el.textContent = msg; el.style.opacity = '1';
+      clearTimeout(el._t); el._t = setTimeout(function(){ el.style.opacity = '0'; }, 2600);
+    };
+    window.addEventListener('offline', function(){ window.dfmToast && window.dfmToast('Hors ligne — les données seront actualisées au retour du réseau'); });
+    window.addEventListener('online', function(){ window.dfmToast && window.dfmToast('Connexion rétablie'); try { if (typeof scheduleRefresh === 'function') scheduleRefresh(); } catch(e){} });
+  });
+
+  safe(function(){
+    document.addEventListener('visibilitychange', function(){
+      try {
+        if (document.hidden){ clearTimeout(timer); }
+        else if (typeof scheduleRefresh === 'function' && me && me.user){ scheduleRefresh(); }
+      } catch(e){}
+    });
+  });
+
+  safe(function(){
+    var inp = document.getElementById('cDest'); if (!inp) return;
+    var KEY = 'dfmRecentDest';
+    function list(){ try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e){ return []; } }
+    function save(v){ v = (v || '').trim(); if (!v) return; var a = list().filter(function(x){ return x.toLowerCase() !== v.toLowerCase(); }); a.unshift(v); localStorage.setItem(KEY, JSON.stringify(a.slice(0,5))); }
+    var box = document.createElement('div'); box.id = 'dfmRecent';
+    box.setAttribute('role','group'); box.setAttribute('aria-label','Destinations récentes');
+    box.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px';
+    inp.insertAdjacentElement('afterend', box);
+    function render(){ box.innerHTML = ''; list().forEach(function(v){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn alt sm'; b.textContent = v;
+      b.onclick = function(){ inp.value = v; inp.dispatchEvent(new Event('change', { bubbles: true })); };
+      box.appendChild(b); }); }
+    render();
+    inp.addEventListener('change', function(){ save(inp.value); render(); });
+  });
 })();
 </script>
 </body>
