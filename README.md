@@ -1,2 +1,2 @@
-# E&Bz Mobility
-E&Bz Mobility Platform
+# DFM Africa Mobility
+DFM Africa Mobility Platform
