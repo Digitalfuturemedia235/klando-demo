@@ -2439,6 +2439,20 @@ document.addEventListener('click', async e => {
   }
 })();
 });
+
+function boot(){
+  renderSocial();
+  applyLang();
+  if (!configured) { $('cfgWarn').textContent = t('cfgMissing'); $('cfgWarn').classList.remove('hide'); show('vAuth'); return; }
+  if (!sb) {
+    $('cfgWarn').textContent = t('sbFail'); $('cfgWarn').classList.remove('hide'); show('vAuth');
+    $('fLogin').querySelector('button[type=submit]').disabled = true;
+    $('fReg').querySelector('button[type=submit]').disabled = true;
+    return;
+  }
+  sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && me.user) resetSession(); });
+  try { await start(); } catch(e){ console.error(e); show('vAuth'); }
+}
 </script>
 <script>
 (function(){
