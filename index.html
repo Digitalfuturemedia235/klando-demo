@@ -367,6 +367,16 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 <style id="dfm-ios-tap">
 button,.btn,a.call,[onclick],[data-cancel-open],[data-rate],[data-submit-payment],[data-pay],[data-public-mode],[data-ride-id],[data-ride-status],select,input[type=checkbox]{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;}
 </style>
+
+<style id="dfm-ios-pointer">
+button, .btn, a.call, [onclick], [data-cancel-open], [data-rate], [data-submit-payment], [data-pay], [data-public-mode] {
+  cursor: pointer;
+}
+button *, .btn *, a.call *, [onclick] *, [data-cancel-open] *, [data-rate] *, [data-submit-payment] *, [data-pay] *, [data-public-mode] * {
+  cursor: pointer;
+  pointer-events: auto;
+}
+</style>
 </head>
 <body>
 <!-- Icon sprite: one icon family (2px stroke) reused everywhere -->
