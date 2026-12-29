@@ -1,7 +1,7 @@
 // DFM Africa Mobility service worker: lets the app install and open even on a weak connection.
 // Network first, so clients always get the latest version when they are online.
 // Only files from this site are cached; Supabase, maps and other services are never touched.
-const CACHE = 'dfm-mobility-v6';
+const CACHE = 'dfm-mobility-v7';
 const SHELL = [
   './',
   './index.html',
