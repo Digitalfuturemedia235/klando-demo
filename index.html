@@ -681,7 +681,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     <div id="rateStars" class="stars" role="radiogroup" aria-label="Note"></div>
     <label for="rateComment" data-i18n="rateComment"></label>
     <textarea id="rateComment" maxlength="600"></textarea>
-    <label style="display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:700"><input id="rateComplaint" type="checkbox" style="width:22px;min-height:22px;margin:0"><span data-i18n="reportProblem"></span></label>
+    <label style="display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:700"><input id="rateComplaint" aria-label="Signaler un problème / Report an issue" type="checkbox" style="width:22px;min-height:22px;margin:0"><span data-i18n="reportProblem"></span></label>
     <div id="rateCatWrap" class="hide"><label for="rateCat" data-i18n="complaintType"></label><select id="rateCat"></select></div>
     <div id="rateMsg"></div>
     <div class="btnrow">
@@ -695,7 +695,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}
   <div class="sheet">
     <h3 id="pinTitle" data-i18n="pinTitle"></h3>
     <p class="muted" data-i18n="pinHelp"></p>
-    <input id="pinInput" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" style="font-size:28px;letter-spacing:8px;text-align:center">
+    <input id="pinInput" aria-label="Code PIN du client / Customer PIN" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" style="font-size:28px;letter-spacing:8px;text-align:center">
     <div id="pinMsg"></div>
     <div class="btnrow">
       <button id="pinClose" class="btn ghost2" type="button" data-i18n="back"></button>
@@ -2344,19 +2344,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ============ BOOT ============ */
-(async function boot(){
-  renderSocial();
-  applyLang();
-  if (!configured) { $('cfgWarn').textContent = t('cfgMissing'); $('cfgWarn').classList.remove('hide'); show('vAuth'); return; }
-  if (!sb) {
-    $('cfgWarn').textContent = t('sbFail'); $('cfgWarn').classList.remove('hide'); show('vAuth');
-    $('fLogin').querySelector('button[type=submit]').disabled = true;
-    $('fReg').querySelector('button[type=submit]').disabled = true;
-    return;
-  }
-  sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && me.user) resetSession(); });
-  try { await start(); } catch(e){ console.error(e); show('vAuth'); }
-})();
+(async )();
 });
 </script>
 <script>

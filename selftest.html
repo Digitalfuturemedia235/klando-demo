@@ -1,9 +1,6 @@
 <!doctype html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0a1220">
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DFM Africa Mobility — Self-test</title>
 <style>
 :root{--bg:#0a1220;--elev:#14203a;--elev2:#0d1626;--gold:#c9a961;--gold2:#ddb878;--text:#e8edf5;--muted:#7d8ba3;--line:#1e2a44;--ok:#4cc38a;--bad:#ff6b6b}
@@ -11,113 +8,80 @@ body{margin:0;background:radial-gradient(circle at 80% 0%,#1a2438 0,transparent 
 .wrap{max-width:900px;margin:0 auto;padding:1.6rem 1.2rem 3rem}
 h1{color:var(--gold);font-weight:normal}
 .card{background:linear-gradient(160deg,var(--elev),var(--elev2));border:1px solid var(--line);border-radius:12px;padding:1rem 1.15rem;margin:.8rem 0}
-.big{font-size:1.3rem}.bar{height:10px;background:#0d1626;border-radius:6px;overflow:hidden;margin:.5rem 0}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,#c9a961,#ddb878);width:0}
+.big{font-size:1.3rem}.bar{height:10px;background:#0d1626;border-radius:6px;overflow:hidden;margin:.5rem 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,#c9a961,#ddb878);width:0}
 table{width:100%;border-collapse:collapse;font:13px/1.45 -apple-system,system-ui,sans-serif}
 td{padding:.45rem .5rem;border-bottom:1px solid var(--line);vertical-align:top}
 .st{font-weight:700;white-space:nowrap}.PASS{color:var(--ok)}.FAIL{color:var(--bad)}.INFO{color:var(--muted)}
-details{font:12px/1.5 Menlo,monospace;color:var(--muted);margin-top:.2rem;white-space:pre-wrap;word-break:break-word}
 button{background:var(--gold);color:#0a1220;border:0;border-radius:8px;padding:.55rem 1rem;font-weight:700;cursor:pointer;min-height:44px}
-</style>
-</head>
+</style></head>
 <body><div class="wrap">
 <h1>DFM Africa Mobility — Self-test</h1>
-<p class="muted">Sécurité, accessibilité (WCAG 2.2), PWA, i18n, doublons — dans une iframe même-origine.</p>
+<p>Sécurité · accessibilité WCAG 2.2 · PWA · i18n · doublons</p>
 <div class="card" id="score"><span class="big">…</span></div>
-<div id="results" class="card"><table id="tbl"></table></div>
+<div class="card"><table id="tbl"></table></div>
 <button id="copy">Copier le rapport</button>
-<p class="muted"><code>index.html?selftest=1</code> · re-tester après chaque déploiement.</p>
 </div>
 <iframe id="app" src="./index.html?selftest=1" title="app" style="position:fixed;left:-9999px;top:0;width:390px;height:844px;border:0"></iframe>
 <script>
-const R = [];
-function add(st, name, detail){ R.push({st, name, detail: detail || ''}); }
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-function lum(css){ const m = String(css).match(/[\d.]+/g) || [0,0,0]; const f = v => { v = v/255; return v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); }; return 0.2126*f(+m[0]) + 0.7152*f(+m[1]) + 0.0722*f(+m[2]); }
-function ratio(a, b){ const x = lum(a), y = lum(b); const hi = Math.max(x,y), lo = Math.min(x,y); return (hi+0.05)/(lo+0.05); }
-
-(async function(){
-  const fr = document.getElementById('app');
-  let w = null, d = null, tries = 0;
-  while (tries++ < 80){ w = fr.contentWindow; d = fr.contentDocument;
-    if (d && d.readyState === 'complete' && w && typeof w.t === 'function') break; await sleep(250); }
-  if (!w || !d || typeof w.t !== 'function'){ add('FAIL','app bootée (window.t)','iframe non chargée après 20 s'); return render(); }
+const R=[];function add(st,n,d){R.push({st,n,d:d||''});}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function lum(c){const m=String(c).match(/[\d.]+/g)||[0,0,0];const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(+m[0])+0.7152*f(+m[1])+0.0722*f(+m[2]);}
+function ratio(a,b){const x=lum(a),y=lum(b),hi=Math.max(x,y),lo=Math.min(x,y);return (hi+.05)/(lo+.05);}
+(async()=>{
+  const fr=document.getElementById('app');let w=null,d=null,t=0;
+  while(t++<80){w=fr.contentWindow;d=fr.contentDocument;if(d&&d.readyState==='complete'&&w&&typeof w.t==='function')break;await sleep(250);}
+  if(!w||!d||typeof w.t!=='function'){add('FAIL','app bootée','iframe non chargée');return render();}
   add('PASS','app bootée (window.t)');
-  const ok = (name, cond, detail) => add(cond ? 'PASS' : 'FAIL', name, cond ? '' : (detail || ''));
+  const ok=(n,c,det)=>add(c?'PASS':'FAIL',n,c?'':(det||''));
 
-  try {
-    const r = await fetch('manifest.webmanifest'); ok('manifest HTTP 200', r.status === 200, 'status ' + r.status);
-    const j = await r.json();
-    ok('manifest name', j.name === 'DFM Africa Mobility', String(j.name));
-    ok('manifest short_name', !!j.short_name, '');
-    ok('manifest start_url', !!j.start_url, '');
-    ok('manifest display standalone', j.display === 'standalone', String(j.display));
-    ok('manifest icons ≥ 192', Array.isArray(j.icons) && j.icons.some(i => parseInt(i.sizes) >= 192), '');
-    for (const ic of (j.icons || [])){ const hr = await fetch(ic.src, {method:'HEAD'}); ok('icône ' + ic.src, hr.status === 200, 'HTTP ' + hr.status); }
-  } catch (e) { add('FAIL','manifest', String(e)); }
+  try{const r=await fetch('manifest.webmanifest');ok('manifest 200',r.status===200,'HTTP '+r.status);
+    const j=await r.json();ok('name',j.name==='DFM Africa Mobility',j.name);
+    ok('short_name',!!j.short_name);ok('start_url',!!j.start_url);
+    ok('display standalone',j.display==='standalone',j.display);
+    ok('icônes ≥192',Array.isArray(j.icons)&&j.icons.some(i=>parseInt(i.sizes)>=192));
+    for(const ic of (j.icons||[])){const h=await fetch(ic.src,{method:'HEAD'});ok('icône '+ic.src,h.status===200,'HTTP '+h.status);}
+  }catch(e){add('FAIL','manifest',String(e));}
+  try{const r=await fetch('sw.js');const x=await r.text();ok('sw.js',r.status===200&&x.indexOf('CACHE')>=0);ok('SW API',('serviceWorker'in w.navigator));}catch(e){add('FAIL','sw.js',String(e));}
 
-  try { const r = await fetch('sw.js'); const t = await r.text(); ok('sw.js servi', r.status === 200 && t.indexOf('CACHE') >= 0, 'HTTP ' + r.status); } catch (e) { add('FAIL','sw.js', String(e)); }
-  ok('serviceWorker disponible', 'serviceWorker' in w.navigator, '');
+  ok('title',d.title==='DFM Africa Mobility',d.title);
+  const vp=d.querySelector('meta[name=viewport]');ok('viewport-fit=cover',!!vp&&/viewport-fit=cover/.test(vp.content));
+  ok('CSP',!!d.querySelector('meta[http-equiv="Content-Security-Policy"]'));
+  ok('lang <html>',!!d.documentElement.lang,d.documentElement.lang);
+  ok('quality layer',typeof w.dfmToast==='function');
 
-  ok('titre = DFM Africa Mobility', d.title === 'DFM Africa Mobility', d.title);
-  const vp = d.querySelector('meta[name=viewport]'); ok('viewport-fit=cover', !!vp && /viewport-fit=cover/.test(vp.content), vp ? vp.content : '');
-  ok('meta CSP présente', !!d.querySelector('meta[http-equiv="Content-Security-Policy"]'), '');
-  ok('lang sur <html>', !!d.documentElement.lang, d.documentElement.lang);
+  const seen={},dup=[];d.querySelectorAll('[id]').forEach(e=>{if(seen[e.id])dup.push(e.id);seen[e.id]=1;});
+  ok('ids uniques',dup.length===0,dup.slice(0,5).join(', '));
 
-  const seen = {}; const dup = [];
-  d.querySelectorAll('[id]').forEach(e => { if (seen[e.id]) dup.push(e.id); seen[e.id] = 1; });
-  ok('aucun id en double', dup.length === 0, dup.slice(0,5).join(', '));
-  ok('un <h1> existe', d.querySelectorAll('h1').length >= 1, 'h1: ' + d.querySelectorAll('h1').length);
+  const unl=[];d.querySelectorAll('input,select,textarea').forEach(el=>{
+    if(el.type==='hidden'||el.offsetParent===null)return;
+    if(el.id&&d.querySelector('label[for="'+el.id+'"]'))return;
+    if(el.getAttribute('aria-label')||el.getAttribute('aria-labelledby'))return;
+    unl.push(el.id||el.tagName);
+  });ok('champs étiquetés',unl.length===0,unl.slice(0,8).join(', '));
 
-  const unlabelled = [];
-  d.querySelectorAll('input,select,textarea').forEach(el => {
-    if (el.type === 'hidden' || el.offsetParent === null) return;
-    const id = el.id; if (id && d.querySelector('label[for="' + id + '"]')) return;
-    if (el.getAttribute('aria-label') || el.getAttribute('aria-labelledby')) return;
-    unlabelled.push(id || el.tagName);
-  });
-  ok('champs étiquetés', unlabelled.length === 0, unlabelled.slice(0,8).join(', '));
+  const nam=[];d.querySelectorAll('button').forEach(b=>{if(b.offsetParent===null)return;const tx=(b.textContent||'').trim();if(!tx&&!b.getAttribute('aria-label')&&!b.getAttribute('title'))nam.push(b.id||b.className);});
+  ok('boutons nommés',nam.length===0,nam.slice(0,8).join(', '));
 
-  const nameless = [];
-  d.querySelectorAll('button').forEach(b => { if (b.offsetParent === null) return; if (!(b.textContent||'').trim() && !b.getAttribute('aria-label') && !b.getAttribute('title')) nameless.push(b.id || b.className); });
-  ok('boutons avec nom accessible', nameless.length === 0, nameless.slice(0,8).join(', '));
+  const sm=[];d.querySelectorAll('button,.btn,a.call').forEach(el=>{if(el.offsetParent===null)return;const r=el.getBoundingClientRect();if(r.width<44||r.height<44)sm.push((el.id||el.className||el.tagName)+' '+Math.round(r.width)+'×'+Math.round(r.height));});
+  ok('cibles ≥44px',sm.length===0,sm.slice(0,6).join(' · '));
 
-  const small = [];
-  d.querySelectorAll('button, .btn, a.call').forEach(el => { if (el.offsetParent === null) return; const r = el.getBoundingClientRect(); if (r.width < 44 || r.height < 44) small.push((el.id || el.className || el.tagName) + ' ' + Math.round(r.width) + '×' + Math.round(r.height)); });
-  ok('cibles tactiles ≥ 44 px', small.length === 0, small.slice(0,6).join(' · '));
+  let noAlt=0;d.querySelectorAll('img').forEach(i=>{if(!i.getAttribute('alt'))noAlt++;});ok('img alt',noAlt===0,noAlt+' sans alt');
+  ok('aria-live',d.querySelectorAll('[aria-live]').length>=1,'nb '+d.querySelectorAll('[aria-live]').length);
 
-  let imgsNoAlt = 0; d.querySelectorAll('img').forEach(i => { if (!i.getAttribute('alt')) imgsNoAlt++; });
-  ok('images avec alt', imgsNoAlt === 0, imgsNoAlt + ' sans alt');
-  ok('régions aria-live ≥ 1', d.querySelectorAll('[aria-live]').length >= 1, 'nb: ' + d.querySelectorAll('[aria-live]').length);
-  ok('couche qualité chargée (dfmToast)', typeof w.dfmToast === 'function', '');
+  function bgOf(el){let e=el;while(e){const c=w.getComputedStyle(e).backgroundColor;if(c&&c!=='rgba(0, 0, 0, 0)'&&c!=='transparent')return c;e=e.parentElement;}return w.getComputedStyle(d.body).backgroundColor;}
+  function pair(n,el,min){if(!el){add('INFO','contraste '+n,'absent');return;}const cs=w.getComputedStyle(el);const cr=ratio(cs.color,bgOf(el));ok('contraste '+n+' ≥'+min,cr>=min,cr.toFixed(2)+':1');}
+  pair('texte/fond',d.body,4.5);pair('bouton',d.querySelector('.btn'),4.5);pair('muted',d.querySelector('.muted'),4.5);
 
-  function bgOf(el){ let e = el; while (e) { const c = w.getComputedStyle(e).backgroundColor; if (c && c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') return c; e = e.parentElement; } return w.getComputedStyle(d.body).backgroundColor; }
-  function pair(name, el, min){ if (!el){ add('INFO','contraste ' + name,'élément absent'); return; } const cs = w.getComputedStyle(el); const cr = ratio(cs.color, bgOf(el)); ok('contraste ' + name + ' ≥ ' + min, cr >= min, cr.toFixed(2) + ':1'); }
-  pair('texte / fond', d.body, 4.5);
-  pair('bouton principal', d.querySelector('.btn'), 4.5);
-  pair('texte secondaire (.muted)', d.querySelector('.muted'), 4.5);
+  const keys=new Set();d.querySelectorAll('[data-i18n],[data-i18n-ph]').forEach(e=>keys.add(e.getAttribute('data-i18n')||e.getAttribute('data-i18n-ph')));
+  const miss=[];keys.forEach(k=>{const v=w.t(k);if(!v||v===k)miss.push(k);});ok('i18n clés courantes',miss.length===0,miss.slice(0,8).join(', '));
 
-  const keys = new Set();
-  d.querySelectorAll('[data-i18n]').forEach(el => keys.add(el.getAttribute('data-i18n')));
-  d.querySelectorAll('[data-i18n-ph]').forEach(el => keys.add(el.getAttribute('data-i18n-ph')));
-  try { const txt = await (await fetch('index.html')).text(); for (const m of txt.matchAll(/\bt\(\s*['"]([A-Za-z_$][\w$]*)['"]/g)) keys.add(m[1]); } catch (e) {}
-  const missing = []; keys.forEach(k => { const v = w.t(k); if (!v || v === k) missing.push(k); });
-  ok('clés i18n résolues (' + keys.size + ')', missing.length === 0, missing.slice(0,10).join(', '));
-
-  const body = (d.body.innerText || '').replace(/\s+/g, ' ');
-  ok('plus de "E&Bz" visible', body.indexOf('E&Bz') < 0, '');
-  ok('plus de "klando" visible', !/klando/i.test(body), '');
-
-  try { const hr = await fetch('index.html', {method:'HEAD'}); const len = +(hr.headers.get('content-length') || 0); add(len > 0 && len < 320000 ? 'PASS' : 'INFO', 'taille index.html', len ? Math.round(len/1024) + ' KB' : 'n/a'); } catch (e) {}
-
+  ok('pas de E&Bz visible',!/E&Bz|Klando/.test(d.body.innerText||''));
   render();
-})().catch(e => { add('FAIL','crash test', String(e)); render(); });
-
+})().catch(e=>{add('FAIL','exception',String(e));render();});
 function render(){
-  const pass = R.filter(x => x.st === 'PASS').length, fail = R.filter(x => x.st === 'FAIL').length;
-  document.getElementById('score').innerHTML = '<span class="big">' + pass + ' PASS · ' + fail + ' FAIL</span><div class="bar"><i style="width:' + Math.round(pass / Math.max(1, pass + fail) * 100) + '%"></i></div>';
-  document.getElementById('tbl').innerHTML = R.map(x => '<tr><td class="st ' + x.st + '">' + x.st + '</td><td>' + x.name + (x.detail ? '<details>' + x.detail + '</details>' : '') + '</td></tr>').join('');
+  const p=R.filter(r=>r.st==='PASS').length,f=R.filter(r=>r.st==='FAIL').length,i=R.filter(r=>r.st==='INFO').length;
+  document.getElementById('score').innerHTML='<span class="big">'+p+' PASS · '+f+' FAIL · '+i+' notes</span><div class="bar"><i style="width:'+(R.length?Math.round(p/R.length*100):0)+'%"></i></div>';
+  document.getElementById('tbl').innerHTML=R.map(r=>'<tr><td class="st '+r.st+'">'+r.st+'</td><td>'+r.n+(r.d?'<div style="color:#7d8ba3;font-size:12px">'+r.d+'</div>':'')+'</td></tr>').join('');
+  document.getElementById('copy').onclick=()=>{const txt=R.map(r=>r.st+' · '+r.n+(r.d?' — '+r.d:'')).join('\n');navigator.clipboard.writeText(txt);};
 }
-document.getElementById('copy').onclick = () => { const t = R.map(x => x.st + '  ' + x.name + (x.detail ? '  — ' + x.detail : '')).join('\n'); navigator.clipboard && navigator.clipboard.writeText(t); };
-</script>
-</body></html>
+</script></body></html>

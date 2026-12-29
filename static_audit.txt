@@ -46,12 +46,12 @@
 == dict candidates: ['I18N']
 == inputs without label: 3 ['rateComplaint', 'pinInput', '<select>']
 == img without alt: 0 / 5
-== inline on* attrs: 3
+== inline on* attrs: 4
 == 'E&Bz': 0
 == 'E&amp;Bz': 0
 == 'ebz-': 2
 == 'klando': 13
 == 'Klando': 0
-== CSP meta: False | viewport-fit: True
+== CSP meta: True | viewport-fit: True
 == html lang: fr
-== size bytes: 185436
+== size bytes: 194394
