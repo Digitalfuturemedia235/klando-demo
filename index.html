@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head>
+<head><script id="dfm-early-error">
+window.__dfmErrors = [];
+window.addEventListener('error', function(e){
+  try {
+    window.__dfmErrors.push((e.message||'err') + ' @ ' + (e.filename||'inline').split('/').pop() + ':' + (e.lineno||'?') + ':' + (e.colno||'?'));
+  } catch(_){}
+}, true);
+</script>
 <meta charset="utf-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="format-detection" content="telephone=no">
@@ -440,7 +447,7 @@ body { cursor: default; }
     log('TAP '+id+' h['+h+'] d['+(btn.disabled?'Y':'n')+']');
   },true);
   setTimeout(function(){
-    log('READY t='+(typeof window.t)+' btns='+document.querySelectorAll('button').length);
+    var g=function(n){try{return typeof window[n];}catch(e){return 'err';}};var errs=window.__dfmErrors||[];log('READY t='+g('t')+' $='+g('$')+' esc='+g('esc')+' refresh='+g('refresh')+' btns='+document.querySelectorAll('button').length+' errs='+errs.length);errs.forEach(function(e){log('EARLY '+e);});
   },2500);
 })();
 </script>
