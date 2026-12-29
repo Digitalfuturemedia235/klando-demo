@@ -2440,7 +2440,7 @@ document.addEventListener('click', async e => {
 })();
 });
 
-function boot(){
+async function boot(){
   renderSocial();
   applyLang();
   if (!configured) { $('cfgWarn').textContent = t('cfgMissing'); $('cfgWarn').classList.remove('hide'); show('vAuth'); return; }
