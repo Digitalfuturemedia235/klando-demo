@@ -9,7 +9,7 @@
 <p><button id="openApp">Ouvrir l'app dans un nouvel onglet</button><button id="copy">Copier</button></p>
 <pre id="out" style="white-space:pre-wrap"></pre>
 <script>
-document.getElementById('openApp').onclick = function(){ window.open('./index.html?selftest=1','_blank'); };
+document.getElementById('openApp').onclick = function(){ location.href='./index.html?selftest=1'; };
 document.getElementById('copy').onclick = function(){ if(navigator.clipboard) navigator.clipboard.writeText(document.getElementById('out').textContent); };
 document.getElementById('score').textContent = 'stub OK — boutons câblés';
 document.getElementById('out').textContent = 'Si le bouton ouvre un onglet, le fichier est sain.';
