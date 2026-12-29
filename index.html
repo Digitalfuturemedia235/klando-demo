@@ -363,6 +363,10 @@ html{scroll-behavior:smooth}
 body{padding-bottom:env(safe-area-inset-bottom)}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
 </style>
+
+<style id="dfm-ios-tap">
+button,.btn,a.call,[onclick],[data-cancel-open],[data-rate],[data-submit-payment],[data-pay],[data-public-mode],[data-ride-id],[data-ride-status],select,input[type=checkbox]{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;}
+</style>
 </head>
 <body>
 <!-- Icon sprite: one icon family (2px stroke) reused everywhere -->
