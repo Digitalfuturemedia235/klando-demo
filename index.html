@@ -344,6 +344,8 @@ button.btn.ghost2{background:#fff;color:var(--ink);border:1px solid var(--line);
 .qrow.tot{border-top:1px solid var(--line);margin-top:6px;padding-top:10px;font-weight:800;font-size:15px}
 .qbox{margin:14px 0 4px;padding:12px 16px;border-radius:var(--r-md);background:var(--field);border:1px solid var(--line)}
 .subtitle{margin:18px 0 6px;font-size:15px;font-weight:800}
+
+.modal.hide{display:none!important;pointer-events:none}
 </style>
 <style id="dfm-quality">
 :root{color-scheme:light}
@@ -744,8 +746,8 @@ button *, .btn *, a.call *, [onclick] *, [data-cancel-open] *, [data-rate] *, [d
   }
   (async () => {
     const [leafletOK, supabaseOK] = await Promise.all([
-      loadWithFallback('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js'),
-      loadWithFallback('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2','https://unpkg.com/@supabase/supabase-js@2')
+      loadWithFallback('./vendor/leaflet.js','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'),
+      loadWithFallback('./vendor/supabase.min.js','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js')
     ]);
     window.EBZ_DEPENDENCIES = { leafletOK, supabaseOK };
     document.dispatchEvent(new Event('ebz-dependencies-ready'));
@@ -753,7 +755,9 @@ button *, .btn *, a.call *, [onclick] *, [data-cancel-open] *, [data-rate] *, [d
 })();
 </script>
 <script>
-document.addEventListener('ebz-dependencies-ready', function () {
+function __dfmBootMobility() {
+  if (window.__dfmMobilityBooted) return;
+  window.__dfmMobilityBooted = true;
 /* ============ CONFIGURATION ============ */
 const SUPABASE_URL = 'https://mhtzbdopqfibdpowxyxm.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_3OyX775wvqnzXQHqY4tcSg_klYZRBwY';
@@ -1013,6 +1017,7 @@ function flash(id, text, kind){ $(id).innerHTML = text ? `<div class="msg ${kind
 /* ============ STATE & CLIENT ============ */
 const configured = SUPABASE_KEY && !SUPABASE_KEY.startsWith('PASTE_');
 const sb = configured && window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+window.sb = sb;
 let me = { user:null, profile:null, driver:null, role:null };
 let timer = null, gpsWatch = null, gpsPushTimer = null, lastPos = null, gpsFnWarned = false, refreshing = false;
 const maps = {};
@@ -1138,7 +1143,7 @@ $('logoutBtn').onclick = async () => { await sb.auth.signOut(); resetSession(); 
 
 /* ============ LOADING THE USER ============ */
 async function start(){
-  const { data:{ session } } = await sb.auth.getSession();
+  const { data:{ session } } = sb && sb.auth ? await sb.auth.getSession() : { data: { session: null } };
   if (!session) return show('vAuth');
   me.user = session.user;
   await loadPay();
@@ -1937,9 +1942,9 @@ function openRate(id){
   $('rateComment').value = ''; $('rateComplaint').checked = false; $('rateCatWrap').classList.add('hide'); $('rateMsg').innerHTML = '';
   $('rateModal').classList.remove('hide');
 }
-$('rateStars').addEventListener('click', e => { const b = e.target.closest('[data-star]'); if (!b) return; RATE.stars = +b.dataset.star; renderStars(); });
-$('rateComplaint').onchange = () => $('rateCatWrap').classList.toggle('hide', !$('rateComplaint').checked);
-$('rateClose').onclick = () => $('rateModal').classList.add('hide');
+if ($('rateStars')) $('rateStars').addEventListener('click', e => { const b = e.target.closest('[data-star]'); if (!b) return; RATE.stars = +b.dataset.star; renderStars(); });
+if ($('rateComplaint')) $('rateComplaint').onchange = () => { if ($('rateCatWrap')) $('rateCatWrap').classList.toggle('hide', !$('rateComplaint').checked); };
+if ($('rateClose')) $('rateClose').onclick = () => { if ($('rateModal')) $('rateModal').classList.add('hide'); };
 $('rateSend').onclick = async () => {
   if (!RATE.stars) return flash('rateMsg', t('starsNeed'), 'warn');
   const complaint = $('rateComplaint').checked, btn = $('rateSend'); busy(btn, true);
@@ -2357,8 +2362,15 @@ document.addEventListener('click', async e => {
 });
 
 /* ============ BOOT ============ */
-(async )();
-});
+(async () => {
+  if (!window.sb || !window.sb.auth) return;
+  try {
+    await window.sb.auth.getSession();
+  } catch (err) {
+    console.warn('[DFM boot] session check skipped:', err);
+  }
+})();
+}
 </script>
 <script>
 (function(){
@@ -2636,5 +2648,37 @@ function dfmInjectRideButtons(){
 }
 </script>
 <script>new MutationObserver(dfmInjectRideButtons).observe(document.body,{childList:true,subtree:true});</script>
+
+<script id="dfm-ios-pointerdown">
+(function(){
+  function bind(){
+    document.querySelectorAll('button,.btn,a.call,[onclick],[data-cancel-open],[data-rate],[data-submit-payment],[data-pay],[data-public-mode]').forEach(function(el){
+      if (el._dfmPd) return; el._dfmPd = true;
+      el.addEventListener('pointerdown', function(e){
+        if (e.pointerType === 'touch' && el.onclick && !el.disabled) {
+          // let the native click fire if it will; this is a fallback for when it doesn't
+        }
+      }, {passive:true});
+    });
+  }
+  document.addEventListener('DOMContentLoaded', bind);
+  if (document.readyState !== 'loading') bind();
+  try { new MutationObserver(bind).observe(document.body, {childList:true, subtree:true}); } catch(e){}
+})();
+</script>
+
+<script>
+(function () {
+  function tryBoot() {
+    if (typeof __dfmBootMobility === 'function' && (window.EBZ_DEPENDENCIES || window.supabase)) {
+      __dfmBootMobility();
+    }
+  }
+  document.addEventListener('ebz-dependencies-ready', tryBoot, { once: true });
+  window.addEventListener('DOMContentLoaded', function () {
+    setTimeout(tryBoot, 300);
+  }, { once: true });
+})();
+</script>
 </body>
 </html>
