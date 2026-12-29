@@ -1630,7 +1630,7 @@ function renderLive(r, d){
   if (who && d && d._info) who += `<div class="muted" style="margin:2px 0 6px">${ratingLine(d._info)}</div>`;
   $('liveInfo').innerHTML = `<div class="live-line">${esc(line)}</div>${who}
     <div class="sw" style="margin-top:8px"><span>${t(r.status === 'completed' ? 'finalFare' : 'liveFare')}</span><span class="fare">${money(finalFare(r))}</span></div>
-    <div style="margin-top:10px"><button class="btn red sm" type="button" data-sos="${esc(r.id)}">🆘 SOS</button></div>${dfmStartCodeLine(r)}`;
+    <div style="margin-top:10px"><button class="btn red sm" type="button" data-sos="${esc(r.id)}">🆘 SOS</button></div>`;
 
   renderLiveExtra(r, d);
   const m = mkMap('mapLive');
@@ -2411,17 +2411,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ============ BOOT ============ */
-(async () => {
-  if (!window.sb || !window.sb.auth) return;
-  try {
-    await window.sb.auth.getSession();
-  } catch (err) {
-    console.warn('[DFM boot] session check skipped:', err);
-  }
-})();
-});
-
-async function boot(){
+(async function boot(){
   renderSocial();
   applyLang();
   if (!configured) { $('cfgWarn').textContent = t('cfgMissing'); $('cfgWarn').classList.remove('hide'); show('vAuth'); return; }
@@ -2433,11 +2423,8 @@ async function boot(){
   }
   sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && me.user) resetSession(); });
   try { await start(); } catch(e){ console.error(e); show('vAuth'); }
-}
-
-// DFM: restore IIFE call for boot
-boot().catch(function(e){ console.error('[DFM boot]', e); });
-
+})();
+});
 </script>
 <script>
 (function(){
