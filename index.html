@@ -1563,7 +1563,7 @@ function renderLive(r, d){
   if (who && d && d._info) who += `<div class="muted" style="margin:2px 0 6px">${ratingLine(d._info)}</div>`;
   $('liveInfo').innerHTML = `<div class="live-line">${esc(line)}</div>${who}
     <div class="sw" style="margin-top:8px"><span>${t(r.status === 'completed' ? 'finalFare' : 'liveFare')}</span><span class="fare">${money(finalFare(r))}</span></div>
-    <div style="margin-top:10px"><button class="btn red sm" type="button" data-sos="${esc(r.id)}">🆘 SOS</button></div>`;
+    <div style="margin-top:10px"><button class="btn red sm" type="button" data-sos="${esc(r.id)}">🆘 SOS</button></div>${dfmStartCodeLine(r)}`;
 
   renderLiveExtra(r, d);
   const m = mkMap('mapLive');
