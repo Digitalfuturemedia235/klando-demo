@@ -377,8 +377,28 @@ button *, .btn *, a.call *, [onclick] *, [data-cancel-open] *, [data-rate] *, [d
   pointer-events: auto;
 }
 </style>
+
+<style id="dfm-ios-clicks">
+/* iOS Safari: the exact hit target (including children) must have cursor:pointer */
+button, .btn, a.call, [onclick], [data-cancel-open], [data-rate],
+[data-submit-payment], [data-pay], [data-public-mode],
+[data-ride-id], [data-ride-status], [data-sos],
+button *, .btn *, a.call *, [onclick] *, [data-cancel-open] *,
+[data-rate] *, [data-submit-payment] *, [data-pay] *,
+[data-public-mode] *, [data-ride-id] *, [data-ride-status] *, [data-sos] * {
+  cursor: pointer !important;
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: transparent !important;
+  pointer-events: auto !important;
+}
+/* Hidden fixed overlays can still swallow taps on iOS even with visibility:hidden */
+[aria-hidden="true"], .hide, [hidden] {
+  pointer-events: none !important;
+}
+body { cursor: default; }
+</style>
 </head>
-<body>
+<body ontouchstart="">
 <!-- Icon sprite: one icon family (2px stroke) reused everywhere -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0116 0z"/><circle cx="12" cy="10" r="3"/></symbol>
@@ -2660,6 +2680,17 @@ function dfmInjectRideButtons(){
   if (document.readyState !== 'loading') bind();
   try { new MutationObserver(bind).observe(document.body, {childList:true, subtree:true}); } catch(e){}
 })();
+</script>
+
+<script id="dfm-sw-killswitch">
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.getRegistrations().then(function(regs){
+    regs.forEach(function(r){ r.unregister(); });
+  });
+  if (window.caches) caches.keys().then(function(keys){
+    keys.forEach(function(k){ caches.delete(k); });
+  });
+}
 </script>
 </body>
 </html>
