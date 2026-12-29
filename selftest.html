@@ -2,16 +2,101 @@
 <html lang="fr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DFM Africa Mobility — Self-test</title>
-<style>body{margin:0;background:#0a1220;color:#e8edf5;font-family:Georgia,serif;padding:2rem}button{background:#c9a961;color:#0a1220;border:0;border-radius:8px;padding:.55rem 1rem;font-weight:700;cursor:pointer;min-height:44px;margin-right:8px}#score{font-size:1.3rem}</style></head>
-<body>
-<h1 style="color:#c9a961">DFM Africa Mobility — Self-test</h1>
-<div id="score">…</div>
-<p><button id="openApp">Ouvrir l'app dans un nouvel onglet</button><button id="copy">Copier</button></p>
-<pre id="out" style="white-space:pre-wrap"></pre>
+<style>
+:root{--bg:#0a1220;--elev:#14203a;--gold:#c9a961;--text:#e8edf5;--muted:#7d8ba3;--line:#1e2a44;--ok:#4cc38a;--bad:#ff6b6b}
+body{margin:0;background:#0a1220;color:#e8edf5;font-family:Georgia,serif;line-height:1.55}
+.wrap{max-width:900px;margin:0 auto;padding:1.6rem 1.2rem 3rem}
+h1{color:#c9a961;font-weight:normal}
+.card{background:#14203a;border:1px solid #1e2a44;border-radius:12px;padding:1rem 1.15rem;margin:.8rem 0}
+.big{font-size:1.3rem}.bar{height:10px;background:#0d1626;border-radius:6px;overflow:hidden;margin:.5rem 0}.bar i{display:block;height:100%;background:#c9a961;width:0}
+table{width:100%;border-collapse:collapse;font:13px/1.45 -apple-system,system-ui,sans-serif}
+td{padding:.45rem .5rem;border-bottom:1px solid #1e2a44;vertical-align:top}
+.st{font-weight:700;white-space:nowrap}.PASS{color:#4cc38a}.FAIL{color:#ff6b6b}.INFO{color:#7d8ba3}
+button{background:#c9a961;color:#0a1220;border:0;border-radius:8px;padding:.55rem 1rem;font-weight:700;cursor:pointer;min-height:44px}
+</style></head>
+<body><div class="wrap">
+<h1>DFM Africa Mobility — Self-test</h1>
+<p>Contrôles statiques sur index.html, manifest, sw.js, icônes, i18n.</p>
+<div class="card" id="score"><span class="big">…</span></div>
+<div class="card"><table id="tbl"></table></div>
+<p><button id="copy">Copier le rapport</button></p>
+</div>
 <script>
-document.getElementById('openApp').onclick = function(){ location.href='./index.html?selftest=1'; };
-document.getElementById('copy').onclick = function(){ if(navigator.clipboard) navigator.clipboard.writeText(document.getElementById('out').textContent); };
-document.getElementById('score').textContent = 'stub OK — boutons câblés';
-document.getElementById('out').textContent = 'Si le bouton ouvre un onglet, le fichier est sain.';
-</script>
-</body></html>
+var R=[];
+function add(st,n,d){R.push({st:st,n:n,d:d||''});}
+(async function(){
+  var html='';
+  try{ var r=await fetch('./index.html',{cache:'no-store'}); html=await r.text(); add('PASS','index.html fetch'); }
+  catch(e){ add('FAIL','index.html fetch', String(e)); render(); return; }
+  add('INFO','taille index.html', html.length+' octets');
+  function ok(n,c,d){ add(c?'PASS':'FAIL', n, c?'':(d||'')); }
+  ok('meta charset', /<meta[^>]+charset=/i.test(html));
+  ok('viewport', /name="viewport"[^>]*width=device-width/i.test(html));
+  ok('title', /<title>DFM Africa Mobility<\/title>/i.test(html));
+  ok('lang <html>', /<html[^>]*lang="[a-z]{2}"/i.test(html));
+  var so=(html.match(/<script\b[^>]*>/g)||[]).length;
+  var sc=(html.match(/<\/script>/g)||[]).length;
+  ok('script équilibrés', so===sc, so+'/'+sc);
+  ok('boot async', /async\s+function\s+boot/.test(html));
+  ok('boot invoquée', /boot\s*\(\s*\)\.catch/.test(html) || /\}\)\(\);/.test(html));
+  ok('data-ride-id', html.indexOf('data-ride-id')>=0);
+  ok('data-ride-status', html.indexOf('data-ride-status')>=0);
+  ok('start_code rendu', html.indexOf('r.start_code')>=0);
+  ok('dfmBridge', html.indexOf('window.dfmBridge')>=0);
+  ok('quality layer', html.indexOf('dfm-quality')>=0);
+  ok('debug panel retiré', html.indexOf('dfm-onpage-debug')<0);
+  ok('SW killswitch retiré', html.indexOf('dfm-sw-killswitch')<0);
+  ok('aria-label rateComplaint', html.indexOf('aria-label="Signaler')>=0);
+  ok('aria-label pinInput', html.indexOf('aria-label="Code PIN')>=0);
+  ok('pas de E&Bz', !/E&Bz/.test(html));
+  ok('taille < 260 Ko', html.length<260000, html.length+' o');
+
+  function blk(t,i0,o,c){ var i=t.indexOf(o,i0), d=0, j; for(j=i;j<t.length;j++){ if(t[j]===o)d++; else if(t[j]===c){ d--; if(d===0) return t.slice(i,j+1); } } return ''; }
+  var i0=html.indexOf('const I18N');
+  if(i0<0){ add('FAIL','I18N bloc', 'introuvable'); }
+  else{
+    var B=blk(html,i0,'{','}');
+    var fi=B.indexOf('fr'); var ei=B.indexOf('en');
+    if(fi<0||ei<0){ add('FAIL','I18N fr/en','introuvables'); }
+    else{
+      var fb=blk(B,fi,'{','}'); var eb=blk(B,ei,'{','}');
+      var kx=/([A-Za-z_$][\w$]*)\s*:\s*['"`]/g, m;
+      var fk={}, ek={};
+      while((m=kx.exec(fb))) fk[m[1]]=1;
+      kx.lastIndex=0;
+      while((m=kx.exec(eb))) ek[m[1]]=1;
+      var used={};
+      (html.match(/data-i18n(?:-ph)?="[^"]+"/g)||[]).forEach(function(x){ used[x.split('"')[1]]=1; });
+      var tre=/\bt\(\s*['"]([A-Za-z_$][\w$]*)['"]/g;
+      while((m=tre.exec(html))) used[m[1]]=1;
+      var u=Object.keys(used), missF=[], missE=[];
+      u.forEach(function(k){ if(!fk[k]) missF.push(k); if(!ek[k]) missE.push(k); });
+      ok('i18n utilisé ⊂ fr', missF.length===0, missF.slice(0,10).join(', '));
+      ok('i18n utilisé ⊂ en', missE.length===0, missE.slice(0,10).join(', '));
+      var onlyF=Object.keys(fk).filter(function(k){return !ek[k];});
+      var onlyE=Object.keys(ek).filter(function(k){return !fk[k];});
+      ok('i18n parité', onlyF.length===0&&onlyE.length===0, ('fr:'+onlyF.slice(0,5).join(',')+' | en:'+onlyE.slice(0,5).join(',')));
+    }
+  }
+
+  try{ var mr=await fetch('./manifest.webmanifest',{cache:'no-store'}); var mj=await mr.json();
+    ok('manifest name', mj.name==='DFM Africa Mobility', String(mj.name));
+    ok('manifest short_name', !!mj.short_name);
+    ok('manifest start_url', !!mj.start_url);
+    ok('manifest display', mj.display==='standalone', String(mj.display));
+    var icons=mj.icons||[];
+    ok('manifest icon 192+', icons.some(function(i){ return parseInt(i.sizes)>=192; }));
+    for(var i=0;i<icons.length && i<6;i++){ try{ var hr=await fetch(icons[i].src,{method:'HEAD'}); ok('icône '+icons[i].src, hr.status===200, 'HTTP '+hr.status); }catch(e){ add('FAIL','icône '+icons[i].src, String(e)); } }
+  }catch(e){ add('FAIL','manifest', String(e)); }
+  try{ var sr=await fetch('./sw.js',{cache:'no-store'}); var st=await sr.text(); ok('sw.js servi', sr.status===200); ok('sw.js CACHE', st.indexOf('CACHE')>=0); }catch(e){ add('FAIL','sw.js', String(e)); }
+  render();
+})().catch(function(e){ add('FAIL','exception', String(e)); render(); });
+
+function render(){
+  var p=0,f=0,i=0;
+  R.forEach(function(r){ if(r.st==='PASS')p++; else if(r.st==='FAIL')f++; else i++; });
+  document.getElementById('score').innerHTML = '<span class="big">'+p+' PASS · '+f+' FAIL · '+i+' notes</span><div class="bar"><i style="width:'+(R.length?Math.round(p/R.length*100):0)+'%"></i></div>';
+  document.getElementById('tbl').innerHTML = R.map(function(r){ return '<tr><td class="st '+r.st+'">'+r.st+'</td><td>'+r.n+(r.d?'<div style="color:#7d8ba3;font-size:12px">'+r.d+'</div>':'')+'</td></tr>'; }).join('');
+  document.getElementById('copy').onclick = function(){ var t=R.map(function(r){return r.st+' · '+r.n+(r.d?' — '+r.d:'');}).join('\n'); if(navigator.clipboard) navigator.clipboard.writeText(t); };
+}
+</script></body></html>
