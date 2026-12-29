@@ -447,7 +447,7 @@ body { cursor: default; }
     log('TAP '+id+' h['+h+'] d['+(btn.disabled?'Y':'n')+']');
   },true);
   setTimeout(function(){
-    var g=function(n){try{return typeof window[n];}catch(e){return 'err';}};var errs=window.__dfmErrors||[];log('READY t='+g('t')+' $='+g('$')+' esc='+g('esc')+' refresh='+g('refresh')+' btns='+document.querySelectorAll('button').length+' errs='+errs.length);errs.forEach(function(e){log('EARLY '+e);});
+    var g=function(n){try{return eval('typeof '+n);}catch(e){return 'err';}};var errs=window.__dfmErrors||[];log('READY t='+g('t')+' $='+g('$')+' esc='+g('esc')+' refresh='+g('refresh')+' btns='+document.querySelectorAll('button').length+' errs='+errs.length);errs.forEach(function(e){log('EARLY '+e);});
   },2500);
 })();
 </script>
@@ -2453,6 +2453,10 @@ async function boot(){
   sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && me.user) resetSession(); });
   try { await start(); } catch(e){ console.error(e); show('vAuth'); }
 }
+
+// DFM: restore IIFE call for boot
+boot().catch(function(e){ console.error('[DFM boot]', e); });
+
 </script>
 <script>
 (function(){
