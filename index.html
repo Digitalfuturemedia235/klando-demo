@@ -1131,7 +1131,7 @@ $('fReg').onsubmit = async e => {
     const meta = { display_name:$('rName').value.trim(), phone:$('rPhone').value.trim(), want_driver:wantDriver };
     if (!wantDriver) { meta.account_type = $('rAcct').value; meta.business_name = $('rBiz').value.trim(); }
     if (wantDriver) { meta.vehicle = $('rVeh').value.trim(); meta.vehicle_plate = $('rPlate').value.trim(); meta.service_type = $('rServiceType').value; }
-    const { data, error } = await sb.auth.signUp({ email:$('rEmail').value.trim(), password:$('rPass').value, options:{ data: meta } });
+    const { data, error } = await sb.auth.signUp({ email:$('rEmail').value.trim(), password:$('rPass').value, options:{ data: meta, emailRedirectTo: 'https://app.dfmafrica.com/' } });
     if (error) return flash('authMsg', t('err') + error.message);
     if (!data.session) { $('tabLogin').click(); flash('authMsg', t('confirmMail'), 'ok'); return; }
     await start();
